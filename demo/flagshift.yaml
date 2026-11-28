@@ -1,0 +1,30 @@
+version: '1.0'
+environment: production
+flags:
+  - read_old_db
+  - write_old_db
+  - read_new_db
+  - write_new_db
+invariants:
+  - name: read_availability
+    expression: 'read_old_db or read_new_db'
+  - name: write_availability
+    expression: 'write_old_db or write_new_db'
+  - name: new_database_dependency
+    expression: 'read_new_db implies write_new_db'
+  - name: old_database_dependency
+    expression: 'read_old_db implies write_old_db'
+target:
+  read_old_db: false
+  write_old_db: false
+  read_new_db: true
+  write_new_db: true
+transition_guards:
+  - flag: read_new_db
+    when: enabling
+    check: database_sync_complete
+execution:
+  dry_run: true
+  verify_after_each_step: true
+  stop_on_drift: true
+  approval_required: true
